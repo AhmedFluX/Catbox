@@ -2,100 +2,185 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101014">
-  <title>CATBOX-MAIN API</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CATBOX-MAIN | Image Uploader</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      background: #101014;
-      color: #fff;
-      font-family: Arial, sans-serif;
-      padding: 20px;
-    }
-
-    main {
-      width: 100%;
-      max-width: 440px;
-      padding: 32px;
-      border: 1px solid #333;
-      border-radius: 18px;
-      background: #19191f;
-      text-align: center;
-    }
-
-    h1 {
-      letter-spacing: 3px;
-      font-size: 28px;
-    }
-
-    p {
-      color: #aaa;
-      line-height: 1.7;
-    }
-
-    .status {
-      color: #4ade80;
-      font-weight: bold;
-    }
-
-    code {
-      display: block;
-      padding: 14px;
-      background: #101014;
-      border-radius: 8px;
-      overflow-wrap: anywhere;
-      color: #f9a8d4;
-    }
-
-    footer {
-      margin-top: 28px;
-      text-align: center;
-      color: #888;
-      font-size: 12px;
-      letter-spacing: 1px;
-    }
-
-    footer span {
-      color: #f9a8d4;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  padding:25px 15px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:#101014;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+main{
+  width:100%;
+  max-width:440px;
+  padding:30px 24px;
+  background:#19191f;
+  border:1px solid #35303b;
+  border-radius:20px;
+  text-align:center;
+}
+h1{letter-spacing:3px}
+.pink{color:#f9a8d4}
+.desc{color:#aaa;line-height:1.6}
+.upload{
+  display:block;
+  width:100%;
+  padding:15px;
+  margin:22px 0 12px;
+  border:1px dashed #f9a8d4;
+  border-radius:10px;
+  background:#101014;
+  color:white;
+}
+button{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:9px;
+  background:#ec4899;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.5}
+#result{display:none;margin-top:22px}
+#preview{
+  max-width:100%;
+  max-height:250px;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+#link{
+  display:block;
+  padding:12px;
+  background:#101014;
+  color:#f9a8d4;
+  overflow-wrap:anywhere;
+  border-radius:8px;
+  font-size:13px;
+}
+#message{color:#f9a8d4;font-size:14px}
+footer{
+  margin-top:25px;
+  color:#888;
+  font-size:12px;
+  text-align:center;
+  letter-spacing:1px;
+}
+</style>
 </head>
 
 <body>
 
-  <main>
-    <h1>CATBOX-MAIN</h1>
+<main>
+  <h1>CATBOX-<span class="pink">MAIN</span></h1>
 
-    <p class="status">● API SERVICE ONLINE</p>
+  <p class="pink">● IMAGE UPLOADER</p>
+  <p class="desc">Upload your image and get a direct URL instantly.</p>
 
-    <p>Image and video upload API</p>
+  <input
+    class="upload"
+    type="file"
+    id="file"
+    accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
+  >
 
-    <code>POST /api/upload</code>
+  <button id="uploadBtn" onclick="uploadImage()">
+    UPLOAD IMAGE
+  </button>
 
-    <p>
-      Send multipart/form-data using
-      the field name <b>file</b>.
-    </p>
-  </main>
+  <p id="message"></p>
 
-  <footer>
-    © <span>POWERED BY AHMED</span>
-    <br><br>
-    ALL RIGHTS RESERVED.
-  </footer>
+  <div id="result">
+    <img id="preview" alt="Uploaded image preview">
+    <p class="pink">YOUR IMAGE LINK</p>
+    <a id="link" target="_blank" rel="noopener"></a>
+    <br>
+    <button onclick="copyLink()">COPY IMAGE LINK</button>
+  </div>
+</main>
+
+<footer>
+  © 𝐏oᴡᴇʀᴇᴅ 𝐁ʏ 𝐀нᴍᴇᴅ
+  <br><br>
+  ALL RIGHTS RESERVED.
+</footer>
+
+<script>
+async function uploadImage(){
+  const input=document.getElementById('file');
+  const btn=document.getElementById('uploadBtn');
+  const message=document.getElementById('message');
+  const result=document.getElementById('result');
+
+  const file=input.files[0];
+
+  if(!file){
+    message.textContent='Please select an image first.';
+    return;
+  }
+
+  if(file.size>4*1024*1024){
+    message.textContent='Maximum image size is 4 MB.';
+    return;
+  }
+
+  btn.disabled=true;
+  btn.textContent='UPLOADING...';
+  message.textContent='Please wait...';
+  result.style.display='none';
+
+  try{
+    const data=new FormData();
+    data.append('file',file);
+
+    const response=await fetch('/api/upload',{
+      method:'POST',
+      body:data
+    });
+
+    const json=await response.json();
+
+    if(!response.ok || !json.success){
+      throw new Error(json.error || 'Upload failed.');
+    }
+
+    document.getElementById('link').href=json.url;
+    document.getElementById('link').textContent=json.url;
+    document.getElementById('preview').src=json.url;
+
+    result.style.display='block';
+    message.textContent='Image uploaded successfully!';
+
+  }catch(error){
+    message.textContent=error.message;
+  }finally{
+    btn.disabled=false;
+    btn.textContent='UPLOAD IMAGE';
+  }
+}
+
+async function copyLink(){
+  const url=document.getElementById('link').href;
+
+  try{
+    await navigator.clipboard.writeText(url);
+    document.getElementById('message').textContent='Link copied!';
+  }catch(error){
+    document.getElementById('message').textContent='Copy failed. Copy the link manually.';
+  }
+}
+</script>
 
 </body>
 </html>
- 
