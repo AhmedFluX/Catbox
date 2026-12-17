@@ -1,15 +1,20 @@
+
 {
-  "name": "my-simple-catbox",
-  "version": "1.0.0",
-  "description": "Simple file uploader like Catbox",
-  "main": "index.js",
+  "name": "catbox-main",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Catbox-style image and video uploader using Vercel Blob",
+  "main": "api/upload.js",
+  "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node -e \"console.log('Deploy this project on Vercel')\"",
+    "check": "node --check api/upload.js"
   },
   "engines": {
-    "node": "26.x"
+    "node": "22.x"
   },
   "dependencies": {
-    "@vercel/blob": "^1.0.0"
+    "@vercel/blob": "^2.0.0",
+    "formidable": "^3.5.4"
   }
 }
