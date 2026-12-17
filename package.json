@@ -1,0 +1,15 @@
+{
+  "name": "my-simple-catbox",
+  "version": "1.0.0",
+  "description": "Simple file uploader like Catbox",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "engines": {
+    "node": "18.x"
+  },
+  "dependencies": {
+    "@vercel/blob": "^1.0.0"
+  }
+}
